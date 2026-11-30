@@ -43,7 +43,7 @@ internal class Program
 
         for (int i = 0; i < steps; i++)
         {
-            // positions (Verlet step 1)
+            // positions
             centerOfMass += velocity * dt + acceleration * (0.5f * dt * dt);
             theta += omega * dt + 0.5f * alpha * dt * dt;
 
@@ -54,7 +54,7 @@ internal class Program
             float newAlpha = torque / inertia;
             Vector3D newAcceleration = force * (1f / totalMass); // constant force
 
-            // velocities (Verlet step 2)
+            // velocities
             omega += 0.5f * (alpha + newAlpha) * dt;
             velocity += (acceleration + newAcceleration) * (0.5f * dt);
 
