@@ -1,17 +1,40 @@
 ﻿using Vector3DClass;
-
+/**
+ * @author Keegan Graves
+ * Class program contains processes for simulating rotational dynamics using a
+ * lopsided dumbbell with two different weight. The simulations tracks how the
+ * dumbbell translates linearly and how it rotates after a force is applied.
+ * 
+ * -----------------------------
+ * DECLARED VARIABLE UNIT CHART:
+ * dt, elapsedTime, simulationLength - Seconds
+ * mass1, mass2, totalMass - Kilograms
+ * radius, r1, r2, centerOfMass, lx, ly - Meters
+ * inertia - Kilogram meters squared
+ * velocity - Meters per second
+ * acceleration, newAcceleration - Meters per second squared
+ * inputForce, force - Newtons
+ * torque - Newton meters
+ * theta - Radians
+ * omega - Radians per second
+ * alpha, newAlpha - Radians per second squared
+ * -----------------------------
+ * 
+ * v1.0 - 11/30/2026
+ * */
 internal class Program
 {
     static void Main(string[] args)
     {
-        const float dt = 0.02f;
+        const float dt = 0.02f; //Set time step
 
-        float mass1 = 1.20f, mass2 = 4.90f, radius = 0.35f;
+        float mass1 = 1.20f, mass2 = 4.90f, radius = 0.35f; 
         float totalMass = mass1 + mass2;
 
         // distances from center of mass
         float r1 = (mass2 * radius) / totalMass;   // small mass, on -x side
         float r2 = radius - r1;                    // large mass, on +x side
+
         float inertia = mass1 * r1 * r1 + mass2 * r2 * r2;
 
         // linear state (center of mass starts at origin)
@@ -27,7 +50,7 @@ internal class Program
         float inputForce = float.Parse(Console.ReadLine());
 
         Vector3D force = new Vector3D();
-        force.SetRectGivenPolar(inputForce, 30f);  // check degrees vs radians
+        force.SetRectGivenPolar(inputForce, 30f); //Force direction is a fixed 30 degrees
 
         // constant for the whole run
         Vector3D acceleration = force * (1f / totalMass);
@@ -39,12 +62,17 @@ internal class Program
         alpha = torque / inertia;
 
         float elapsedTime = 0f;
+
+        //Calculate steps for the for loops
         int steps = (int)MathF.Round(simulationLength / dt);
 
-        for (int i = 0; i < steps; i++)
+        //For loops are more reliable and less error prone than while loops
+        for (int i = 0; i < steps; i++) 
         {
-            // positions
-            centerOfMass += velocity * dt + acceleration * (0.5f * dt * dt);
+            // increment centerOfMass position according to velocity verlet
+            centerOfMass += velocity * dt + acceleration * (0.5f * dt * dt); 
+
+            // Increment rotation angle according to velocity verlet
             theta += omega * dt + 0.5f * alpha * dt * dt;
 
             // new accelerations at new positions
@@ -54,14 +82,17 @@ internal class Program
             float newAlpha = torque / inertia;
             Vector3D newAcceleration = force * (1f / totalMass); // constant force
 
-            // velocities
+            //Adjust angular velocity 
             omega += 0.5f * (alpha + newAlpha) * dt;
+
+            //Adjust linear velocity
             velocity += (acceleration + newAcceleration) * (0.5f * dt);
 
             // old = new
             alpha = newAlpha;
             acceleration = newAcceleration;
 
+            //Increment elapsed time
             elapsedTime += dt;
             Console.WriteLine($"t = {elapsedTime:F2}  Angular Position: {theta:F4} rad  " +
                               $"Center of mass: {centerOfMass.PrintRect()}");

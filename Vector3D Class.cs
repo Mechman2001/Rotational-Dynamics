@@ -142,7 +142,7 @@
             return P;
         }
 
-        public float GetHeading()
+        public float GetHeading() //Returns the heading of a Vector3D
         {
             float H;
             float value = (float)Math.Sqrt(x * x + y * y);
@@ -264,25 +264,27 @@
             return (float)Math.Acos(a.GetZ() / a.GetMag());
         }
 
+        //Returns the parallel projection of vector u onto vector v
         public static Vector3D GetParallelProj(Vector3D u, Vector3D v)
         {
             float value = DotProduct(u, v);
             value /= v.GetMagSq();
             return value * v;
-
         }
 
+        //Returns the perpendicular projection of vector u onto vector v
         public static Vector3D GetPerpProj(Vector3D u, Vector3D v)
         {
             return u - GetParallelProj(u, v);
         }
 
+        //Returns the cross product of 2 vectors
         public static Vector3D CrossProductComponent(Vector3D u, Vector3D v)
         {
             float x = u.y * v.z - u.z * v.y;
             float y = u.z * v.x - u.x * v.z;
             float z = u.x * v.y - u.y * v.x;
-            return new Vector3D(x, -y, z);
+            return new Vector3D(x, y, z);
         }
 
         public static Vector3D ClosestPointOnLine(Vector3D Q, Vector3D P, Vector3D d)
@@ -404,7 +406,6 @@
         }
 
         // Rotation about an arbitrary axis through point p with direction d
-        // Made with help from Claude, was struggling with this one
         public static Vector3D MatrixRotateArbitrary(Vector3D vertex, Vector3D p, Vector3D d, float theta)
         {
             if (d.GetMagSq() < 1e-12f) return new Vector3D(vertex);// zero-length axis, nothing to rotate about
